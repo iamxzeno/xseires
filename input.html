@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>XSeries Polska - Turnieje i Wydarzenia E-sportowe</title>
+  <style>
+    /* --- GLOBALNE STYLE --- */
+    @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700;900&display=swap');
+
+    :root {
+      --primary-color: #00aaff;
+      --dark-bg: #121212;
+      --secondary-bg: #1e1e1e;
+      --text-color: #ffffff;
+      --text-muted: #aaaaaa;
+      --error-color: #ff4d4d;
+      --success-color: #4dff88;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Roboto', sans-serif;
+      background-color: var(--dark-bg);
+      color: var(--text-color);
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    h1, h2, h3 {
+      font-weight: 700;
+      color: var(--primary-color);
+    }
+
+    h2 {
+      font-size: 2.5rem;
+      text-align: center;
+      margin-bottom: 40px;
+      text-transform: uppercase;
+    }
+
+    section {
+      padding: 60px 0;
+    }
+
+    button, .cta-button, .profile-pic-label {
+      cursor: pointer;
+    }
+
+    /* --- PRELOADER --- */
+    #preloader {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: var(--dark-bg);
+      z-index: 9999;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: opacity 0.5s ease;
+    }
+
+    #preloader.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .spinner {
+      width: 60px;
+      height: 60px;
+      border: 5px solid #444;
+      border-top-color: var(--primary-color);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+
+    /* --- NAGŁÓWEK --- */
+    .header {
+      background-color: rgba(18, 18, 18, 0.8);
+      backdrop-filter: blur(10px);
+      padding: 15px 0;
+      position: fixed;
+      width: 100%;
+      top: 0;
+      z-index: 1000;
+      border-bottom: 1px solid #333;
+    }
+
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .logged-in-info a {
+      font-weight: 700;
+      color: var(--text-color);
+      text-decoration: none;
+      transition: color 0.3s ease;
+    }
+    .logged-in-info a:hover {
+      color: var(--primary-color);
+    }
+
+
+    .logo-img {
+      max-height: 40px;
+      width: auto;
+      display: block;
+    }
+
+    .nav-links {
+      list-style: none;
+      display: flex;
+      gap: 25px;
+    }
+
+    .nav-links a {
+      color: var(--text-color);
+      text-decoration: none;
+      font-weight: 700;
+      transition: color 0.3s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--primary-color);
+    }
+
+    .cta-button {
+      background-color: var(--primary-color);
+      color: var(--dark-bg);
+      padding: 10px 20px;
+      border-radius: 5px;
+      text-decoration: none;
+      font-weight: 700;
+      transition: background-color 0.3s ease, color 0.3s ease;
+      border: none;
+    }
+
+    .cta-button:hover {
+      background-color: var(--text-color);
+    }
+
+    .logout-button {
+      background-color: var(--error-color);
+    }
+
+    /* --- OKNO MODALNE --- */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.7);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 2000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-content {
+      background-color: var(--secondary-bg);
+      padding: 40px;
+      border-radius: 10px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 5px 25px rgba(0,0,0,0.5);
+      position: relative;
+      transform: scale(0.9);
+      transition: transform 0.3s ease;
+    }
+
+    .modal-overlay.active .modal-content {
+      transform: scale(1);
+    }
+
+    .modal-content h2 {
+      text-align: center;
+      margin-top: 0;
+      margin-bottom: 30px;
+    }
+
+    .auth-form .form-group {
+      margin-bottom: 20px;
+    }
+
+    .auth-form label {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--text-muted);
+    }
+
+    .auth-form input {
+      width: 100%;
+      padding: 12px;
+      background-color: var(--dark-bg);
+      border: 1px solid #444;
+      border-radius: 5px;
+      color: var(--text-color);
+      font-size: 1rem;
+    }
+
+    .modal-content .cta-button {
+      width: 100%;
+      font-size: 1.1rem;
+      margin-top: 10px;
+    }
+
+    .close-button {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 2rem;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .form-message {
+      text-align: center;
+      margin-top: 15px;
+      padding: 10px;
+      border-radius: 5px;
+      display: none;
+    }
+
+    .form-message.error { color: #fff; background-color: var(--error-color); }
+    .form-message.success { color: var(--dark-bg); background-color: var(--success-color); }
+
+    .form-switcher {
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    .form-switcher a {
+      color: var(--primary-color);
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    /* --- PROFIL UŻYTKOWNIKA --- */
+    .profile-view {
+      text-align: center;
+    }
+    .profile-pic-container {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      margin: 0 auto 20px;
+      border: 4px solid var(--primary-color);
+      overflow: hidden;
+      position: relative;
+    }
+    .profile-pic {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    #profile-pic-input {
+      display: none;
+    }
+    .profile-pic-label {
+      display: inline-block;
+      margin-top: 15px;
+      padding: 10px 20px;
+      background-color: #333;
+      border-radius: 5px;
+    }
+    .profile-pic-label:hover {
+      background-color: #444;
+    }
+    .profile-info {
+      margin-top: 20px;
+    }
+    .profile-info p {
+      font-size: 1.1rem;
+      color: var(--text-muted);
+    }
+    .profile-info strong {
+      color: var(--text-color);
+    }
+
+    /* Ukrywanie kontenerów w modalu */
+    #register-view, #profile-view {
+      display: none;
+    }
+
+    /* --- Pozostałe style --- */
+    .hero { background-image: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), url('https://images.unsplash.com/photo-1542751371-adc38448a05e?q=80&w=2070&auto=format&fit=crop'); height: 100vh; background-size: cover; background-position: center; display: flex; justify-content: center; align-items: center; text-align: center; padding-top: 80px; }
+    .hero-content { max-width: 800px; } .hero h1 { font-size: 4rem; font-weight: 900; margin-bottom: 20px; } .hero p { font-size: 1.2rem; margin-bottom: 30px; color: var(--text-muted); }
+    .activity { background-color: var(--secondary-bg); } .activity-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; text-align: center; } .activity-item { padding: 30px; background-color: var(--dark-bg); border-radius: 10px; border: 1px solid #333; } .activity-item h3 { margin-bottom: 15px; font-size: 1.5rem; }
+    .about-us { display: flex; gap: 40px; align-items: center; flex-wrap: wrap; } .about-us-content { flex: 1; min-width: 300px; } .about-us-image { flex: 1; min-width: 300px; } .about-us-image img { width: 100%; border-radius: 10px; box-shadow: 0 0 20px rgba(0, 170, 255, 0.2); }
+    .schedule { background-color: var(--secondary-bg); } .schedule-list { display: flex; flex-direction: column; gap: 20px; } .schedule-item { background-color: var(--dark-bg); border-radius: 10px; padding: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px; border-left: 5px solid var(--primary-color); transition: transform 0.3s ease; } .schedule-item:hover { transform: scale(1.02); } .schedule-info { flex-grow: 1; } .schedule-info h3 { margin-bottom: 5px; color: var(--text-color); } .schedule-info span { font-size: 0.9rem; color: var(--text-muted); margin-right: 15px; } .schedule-item .cta-button { white-space: nowrap; }
+    .footer { background-color: var(--dark-bg); color: var(--text-muted); padding: 40px 0; text-align: center; border-top: 1px solid #333; }
+  </style>
+</head>
+<body>
+
+<div id="preloader">
+  <div class="spinner"></div>
+</div>
+
+<header class="header">
+  <div class="container navbar">
+    <a href="#" class="logo">
+      <img src="logo.png" alt="XSeries Polska Logo" class="logo-img">
+    </a>
+    <ul class="nav-links">
+      <li><a href="#dzialalnosc">Działalność</a></li>
+      <li><a href="#o-nas">O nas</a></li>
+      <li><a href="#harmonogram">Harmonogram</a></li>
+    </ul>
+    <div id="header-auth-section" class="header-right">
+      <button id="login-button" class="cta-button">Zaloguj się</button>
+    </div>
+  </div>
+</header>
+
+<div id="modal-overlay" class="modal-overlay">
+  <div class="modal-content">
+    <button id="close-modal-button" class="close-button">&times;</button>
+
+    <div id="login-view">
+      <form id="login-form" class="auth-form">
+        <h2>Logowanie</h2>
+        <div class="form-group"><label for="login-username">Nazwa użytkownika</label><input type="text" id="login-username" name="username" required></div>
+        <div class="form-group"><label for="login-password">Hasło</label><input type="password" id="login-password" name="password" required></div>
+        <button type="submit" class="cta-button">Zaloguj</button>
+        <p id="login-message" class="form-message error"></p>
+        <div class="form-switcher">Nie masz konta? <a id="show-register">Zarejestruj się</a></div>
+      </form>
+    </div>
+
+    <div id="register-view">
+      <form id="register-form" class="auth-form">
+        <h2>Rejestracja</h2>
+        <div class="form-group"><label for="register-username">Nazwa użytkownika</label><input type="text" id="register-username" name="username" required></div>
+        <div class="form-group"><label for="register-email">Email</label><input type="email" id="register-email" name="email" required></div>
+        <div class="form-group"><label for="register-password">Hasło</label><input type="password" id="register-password" name="password" required></div>
+        <div class="form-group"><label for="confirm-password">Potwierdź hasło</label><input type="password" id="confirm-password" name="confirm_password" required></div>
+        <button type="submit" class="cta-button">Zarejestruj</button>
+        <p id="register-message" class="form-message"></p>
+        <div class="form-switcher">Masz już konto? <a id="show-login">Zaloguj się</a></div>
+      </form>
+    </div>
+
+    <div id="profile-view">
+      <h2>Twój Profil</h2>
+      <div class="profile-pic-container">
+        <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAARKSURBVHhe7d2xTcZxFF/dG98Ag5FGoDAl7oAVpZfIYwLCIwLCIwJCIwLCIwJCIwLCIwJCIwLCIwLCIwLCIwKxBJ4kGgUGAuM3/x7V9l7t/v2/L7d2a1b9+zZc/u7f/cnAAAA/Mth+jMAAPwzMA0AAPgmaBoAAPyL/p6ejj/++GN8f3//nfnP1/T0dHx8fPy17+fnx7a2tnx9fe1/aWlp+PTp03f2t7e34+fnxz/++GOenp4aGhqwsbExo2P79u1LS0v76ffs2bMsLCz85j09PZ0BAQB+L5iG/j69vb0/uc/n5+e2t7d/cxsbGzIzM39zW1sb6+vrMzMz3+k3NTWVkZERPz8/7+z39fXl4uKCn5+ffg9cXV21sLBgZWVlRkZGd3Zubm5KS0u7s7+/AAB4h2Ea+vv4+/vj7e19/v+2t7fHx8eHq6urO+c7Ozvj7+9/b79LS0vx9vbm4uKinZ2dO+ePjo5ycnKyvb19Rkf29/e7urrS0tLS0dExo6MDAPwtMA39/Xl6ev7k/s3NzfHx8fHO+ebm5vr6+nR1dX1nv6OjA5+fn/Pz87Oz842Njbm5uSEiIkJbWxurq6vT0tKSnp4eERGRmZEBAD9hmoa+/kZHR8fHx8fIyIjd3Z2fnx9XV1f/f/b5+cnLy0t6enp2dj43N3dGR/b29kxPT8fHx8fLywu/vz/5+fne3t4AAD+LaegfGBoaGhsbw8fH507+3d3dXV1dW1pa2tnZ+c399fX14eHh3n4fHh5OTk7Ozs5OT0/Pzs7O6urqWlpaAAD/E0xD/8Curq7u7u7Y2dnh4uKCj48Pl5eXvr6+aWlpmZ6e9vb2npGRgY+PDz8/PyYmJkZGRra2tpyenra3t3d3d6empkZERAD4nWEa+gf29vbGyMhIb2/vjI7Mz8+PjIyMjo729vbOzc3l5+fH3t6e5uZmNzc3nZ2deXp6cnZ21tLSkr29PScnJyYmJj8/Pzk5ORMTE76+vsLCwgDA7wnT0D+gq6trZWVlZmZmRkeWl5fHx8eHl5cXZ2dnWVlZXV1dPT098fHxYWdnp6+vLycnJzU1NTc3N1dXV1dXVzMyMuLi4rKysoSHhwcA/AmYhv4BHR0dMTExISEhsrKy3tn39fUlLi4uNTWVn58ff39/NjY2vL29cXV1RU9Pz87OzsnJycTEBG9vb3Z2dvb29gAA/qUwDf0D6uvrExIScnZ2xsvLi62tLVdXV3Z2drS1teHn58fc3Bw3NzeEhIR4e3tzcnJifX09JCTE29sbPz8/bW1tWVlZ2draAAD/O0xDAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAADwT/gLGLnJvC82QyEAAAAASUVORK5CYII=" alt="Zdjęcie profilowe" class="profile-pic" id="profile-pic-img">
+      </div>
+      <div class="profile-info">
+        <p>Nazwa: <strong id="profile-username"></strong></p>
+        <p>Email: <strong id="profile-email"></strong></p>
+      </div>
+      <label for="profile-pic-input" class="profile-pic-label">Zmień zdjęcie</label>
+      <input type="file" id="profile-pic-input" accept="image/*">
+    </div>
+
+  </div>
+</div>
+
+
+<section class="hero"><div class="hero-content"><h1>CZAS NA PRAWDZIWĄ RYWALIZACJĘ</h1><p>XSeries Polska to serce polskiego e-sportu. Organizujemy turnieje, ligi i wydarzenia dla graczy na każdym poziomie zaawansowania. Pokaż swoje umiejętności i dołącz do najlepszych.</p><a href="#harmonogram" class="cta-button">Zobacz Nadchodzące Eventy</a></div></section>
+<main><section id="dzialalnosc" class="activity"><div class="container"><h2>CZYM SIĘ ZAJMUJEMY?</h2><div class="activity-grid"><div class="activity-item"><h3>TURNIEJE E-SPORTOWE</h3><p>Profesjonalne turnieje online i LAN w najpopularniejszych tytułach. Walcz o chwałę i atrakcyjne nagrody pieniężne.</p></div><div class="activity-item"><h3>WYDARZENIA SPOŁECZNOŚCIOWE</h3><p>Regularne eventy, streamy z gośćmi i wspólne granie. Budujemy zżytą i zaangażowaną społeczność polskich graczy.</p></div><div class="activity-item"><h3>CUSTOMOWE ROZGRYWKI</h3><p>Organizujemy prywatne mecze i turnieje dla firm, drużyn i grup znajomych. Ty wybierasz grę, my zajmujemy się resztą!</p></div></div></div></section><section id="o-nas"><div class="container about-us"><div class="about-us-content"><h2>KIM JESTEŚMY?</h2><p>XSeries Polska narodziło się z czystej pasji do rywalizacji. Jesteśmy zespołem graczy, weteranów sceny e-sportowej i doświadczonych organizatorów, którzy pragną dostarczać niezapomnianych emocji. Naszą misją jest tworzenie profesjonalnej i sprawiedliwej platformy do rywalizacji dla polskiej społeczności graczy.</p><br><p>Wierzymy w fair play, rozwój talentów i siłę community. Każde nasze wydarzenie to gwarancja najwyższych standardów organizacyjnych i fantastycznej atmosfery.</p></div><div class="about-us-image"><img src="https://images.unsplash.com/photo-1608152412439-585a0b7f325a?q=80&w=1932&auto=format&fit=crop" alt="Nowoczesna arena e-sportowa"></div></div></section><section id="harmonogram" class="schedule"><div class="container"><h2>HARMONOGRAM WYDARZEŃ</h2><div class="schedule-list"><div class="schedule-item"><div class="schedule-info"><h3>XSeries Masters: Counter-Strike 2</h3><span><strong>Data:</strong> 15.10.2025</span><span><strong>Pula nagród:</strong> 25 000 PLN</span><span><strong>Format:</strong> Online 5v5</span></div><a href="#" class="cta-button">Zapisz się</a></div><div class="schedule-item"><div class="schedule-info"><h3>Community Clash: VALORANT</h3><span><strong>Data:</strong> 22.10.2025</span><span><strong>Pula nagród:</strong> Nagrody rzeczowe</span><span><strong>Format:</strong> Online 5v5</span></div><a href="#" class="cta-button">Dołącz</a></div></div></div></section></main>
+<footer class="footer"><div class="container"></div></footer>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+
+    // --- PRELOADER ---
+    const preloader = document.getElementById('preloader');
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        preloader.classList.add('hidden');
+      }, 2000); // Czas ładowania w milisekundach
+    });
+
+
+    // --- BAZA DANYCH UŻYTKOWNIKÓW (symulacja) ---
+    const users = [{
+      username: 'admin',
+      password: 'haslo123',
+      email: 'admin@xseries.pl',
+      profilePic: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAARKSURBVHhe7d2xTcZxFF/dG98Ag5FGoDAl7oAVpZfIYwLCIwLCIwJCIwLCIwJCIwLCIwJCIwLCIwLCIwLCIwKxBJ4kGgUGAuM3/x7V9l7t/v2/L7d2a1b9+zZc/u7f/cnAAAA/Mth+jMAAPwzMA0AAPgmaBoAAPyL/p6ejj/++GN8f3//nfnP1/T0dHx8fPy17+fnx7a2tnx9fe1/aWlp+PTp03f2t7e34+fnxz/++GOenp4aGhqwsbExo2P79u1LS0v76ffs2bMsLCz85j09PZ0BAQB+L5iG/j69vb0/uc/n5+e2t7d/cxsbGzIzM39zW1sb6+vrMzMz3+k3NTWVkZERPz8/7+z39fXl4uKCn5+ffg9cXV21sLBgZWVlRkZGd3Zubm5KS0u7s7+/AAB4h2Ea+vv4+/vj7e19/v+2t7fHx8eHq6urO+c7Ozvj7+9/b79LS0vx9vbm4uKinZ2dO+ePjo5ycnKyvb19Rkf29/e7urrS0tLS0dExo6MDAPwtMA39/Xl6ev7k/s3NzfHx8fHO+ebm5vr6+nR1dX1nv6OjA5+fn/Pz87Oz842Njbm5uSEiIkJbWxurq6vT0tKSnp4eERGRmZEBAD9hmoa+/kZHR8fHx8fIyIjd3Z2fnx9XV1f/f/b5+cnLy0t6enp2dj43N3dGR/b29kxPT8fHx8fLywu/vz/5+fne3t4AAD+LaegfGBoaGhsbw8fH507+3d3dXV1dW1pa2tnZ+c399fX14eHh3n4fHh5OTk7Ozs5OT0/Pzs7O6urqWlpaAAD/E0xD/8Curq7u7u7Y2dnh4uKCj48Pl5eXvr6+aWlpmZ6e9vb2npGRgY+PDz8/PyYmJkZGRra2tpyenra3t3d3d6empkZERAD4nWEa+gf29vbGyMhIb2/vjI7Mz8+PjIyMjo729vbOzc3l5+fH3t6e5uZmNzc3nZ2deXp6cnZ21tLSkr29PScnJyYmJj8/Pzk5ORMTE76+vsLCwgDA7wnT0D+gq6trZWVlZmZmRkeWl5fHx8eHl5cXZ2dnWVlZXV1dPT098fHxYWdnp6+vLycnJzU1NTc3N1dXV1dXVzMyMuLi4rKysoSHhwcA/AmYhv4BHR0dMTExISEhsrKy3tn39fUlLi4uNTWVn58ff39/NjY2vL29cXV1RU9Pz87OzsnJycTEBG9vb3Z2dvb29gAA/qUwDf0D6uvrExIScnZ2xsvLi62tLVdXV3Z2drS1teHn58fc3Bw3NzeEhIR4e3tzcnJifX09JCTE29sbPz8/bW1tWVlZ2draAAD/O0xDAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAADwT/gLGLnJvC82QyEAAAAASUVORK5CYII='
+    }];
+    let currentUser = null;
+
+    // --- Elementy DOM ---
+    const loginButton = document.getElementById('login-button');
+    const modalOverlay = document.getElementById('modal-overlay');
+    const closeModalButton = document.getElementById('close-modal-button');
+    const headerAuthSection = document.getElementById('header-auth-section');
+
+    const loginView = document.getElementById('login-view');
+    const registerView = document.getElementById('register-view');
+    const profileView = document.getElementById('profile-view');
+
+    const loginForm = document.getElementById('login-form');
+    const registerForm = document.getElementById('register-form');
+
+    const showRegisterLink = document.getElementById('show-register');
+    const showLoginLink = document.getElementById('show-login');
+
+    const loginMessage = document.getElementById('login-message');
+    const registerMessage = document.getElementById('register-message');
+
+    const profilePicImg = document.getElementById('profile-pic-img');
+    const profilePicInput = document.getElementById('profile-pic-input');
+    const profileUsername = document.getElementById('profile-username');
+    const profileEmail = document.getElementById('profile-email');
+
+    // --- Funkcje przełączania widoków w modalu ---
+    function showView(view) {
+      loginView.style.display = 'none';
+      registerView.style.display = 'none';
+      profileView.style.display = 'none';
+      view.style.display = 'block';
+    }
+
+    // --- Funkcje Modala ---
+    function showModal(view) {
+      showView(view);
+      modalOverlay.classList.add('active');
+    }
+
+    function hideModal() {
+      modalOverlay.classList.remove('active');
+      hideMessages();
+      loginForm.reset();
+      registerForm.reset();
+    }
+
+    function showMessage(element, text, type) {
+      element.textContent = text;
+      element.className = `form-message ${type}`;
+      element.style.display = 'block';
+    }
+
+    function hideMessages() {
+      loginMessage.style.display = 'none';
+      registerMessage.style.display = 'none';
+    }
+
+    // --- Funkcje Logowania/Wylogowywania ---
+    function updateHeaderOnLogin(user) {
+      headerAuthSection.innerHTML = `
+                    <span class="logged-in-info"><a href="#" id="profile-link">Witaj, ${user.username}</a></span>
+                    <button id="logout-button" class="cta-button logout-button">Wyloguj</button>
+                `;
+      document.getElementById('profile-link').addEventListener('click', (e) => {
+        e.preventDefault();
+        populateProfile(user);
+        showModal(profileView);
+      });
+      document.getElementById('logout-button').addEventListener('click', handleLogout);
+    }
+
+    function populateProfile(user){
+      profileUsername.textContent = user.username;
+      profileEmail.textContent = user.email;
+      profilePicImg.src = user.profilePic;
+    }
+
+    function resetHeader() {
+      headerAuthSection.innerHTML = `<button id="login-button" class="cta-button">Zaloguj się</button>`;
+      document.getElementById('login-button').addEventListener('click', () => showModal(loginView));
+    }
+
+    // --- Obsługa Zdarzeń ---
+    loginButton.addEventListener('click', () => showModal(loginView));
+    closeModalButton.addEventListener('click', hideModal);
+    modalOverlay.addEventListener('click', (event) => { if (event.target === modalOverlay) hideModal(); });
+    showRegisterLink.addEventListener('click', () => showView(registerView));
+    showLoginLink.addEventListener('click', () => showView(loginView));
+
+    // Zmiana zdjęcia profilowego
+    profilePicInput.addEventListener('change', (e) => {
+      if(e.target.files && e.target.files[0]){
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const newPicSrc = event.target.result;
+          profilePicImg.src = newPicSrc;
+          if(currentUser){
+            currentUser.profilePic = newPicSrc;
+          }
+        };
+        reader.readAsDataURL(e.target.files[0]);
+      }
+    });
+
+    // --- Logika Formularzy ---
+
+    loginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const username = e.target.username.value;
+      const password = e.target.password.value;
+
+      const user = users.find(u => u.username === username && u.password === password);
+
+      if (user) {
+        currentUser = user;
+        hideModal();
+        updateHeaderOnLogin(user);
+      } else {
+        showMessage(loginMessage, 'Nieprawidłowa nazwa użytkownika lub hasło.', 'error');
+      }
+    });
+
+    registerForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const username = e.target.username.value;
+      const email = e.target.email.value;
+      const password = e.target.password.value;
+      const confirmPassword = e.target.confirm_password.value;
+
+      if (!username || !email || !password || !confirmPassword) {
+        showMessage(registerMessage, 'Wszystkie pola są wymagane.', 'error'); return;
+      }
+      if (password !== confirmPassword) {
+        showMessage(registerMessage, 'Hasła nie są identyczne.', 'error'); return;
+      }
+      if (users.find(u => u.username === username)) {
+        showMessage(registerMessage, 'Ta nazwa użytkownika jest już zajęta.', 'error'); return;
+      }
+
+      const newUser = {
+        username,
+        password,
+        email,
+        profilePic: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAARKSURBVHhe7d2xTcZxFF/dG98Ag5FGoDAl7oAVpZfIYwLCIwLCIwJCIwLCIwJCIwLCIwJCIwLCIwLCIwLCIwKxBJ4kGgUGAuM3/x7V9l7t/v2/L7d2a1b9+zZc/u7f/cnAAAA/Mth+jMAAPwzMA0AAPgmaBoAAPyL/p6ejj/++GN8f3//nfnP1/T0dHx8fPy17+fnx7a2tnx9fe1/aWlp+PTp03f2t7e34+fnxz/++GOenp4aGhqwsbExo2P79u1LS0v76ffs2bMsLCz85j09PZ0BAQB+L5iG/j69vb0/uc/n5+e2t7d/cxsbGzIzM39zW1sb6+vrMzMz3+k3NTWVkZERPz8/7+z39fXl4uKCn5+ffg9cXV21sLBgZWVlRkZGd3Zubm5KS0u7s7+/AAB4h2Ea+vv4+/vj7e19/v+2t7fHx8eHq6urO+c7Ozvj7+9/b79LS0vx9vbm4uKinZ2dO+ePjo5ycnKyvb19Rkf29/e7urrS0tLS0dExo6MDAPwtMA39/Xl6ev7k/s3NzfHx8fHO+ebm5vr6+nR1dX1nv6OjA5+fn/Pz87Oz842Njbm5uSEiIkJbWxurq6vT0tKSnp4eERGRmZEBAD9hmoa+/kZHR8fHx8fIyIjd3Z2fnx9XV1f/f/b5+cnLy0t6enp2dj43N3dGR/b29kxPT8fHx8fLywu/vz/5+fne3t4AAD+LaegfGBoaGhsbw8fH507+3d3dXV1dW1pa2tnZ+c399fX14eHh3n4fHh5OTk7Ozs5OT0/Pzs7O6urqWlpaAAD/E0xD/8Curq7u7u7Y2dnh4uKCj48Pl5eXvr6+aWlpmZ6e9vb2npGRgY+PDz8/PyYmJkZGRra2tpyenra3t3d3d6empkZERAD4nWEa+gf29vbGyMhIb2/vjI7Mz8+PjIyMjo729vbOzc3l5+fH3t6e5uZmNzc3nZ2deXp6cnZ21tLSkr29PScnJyYmJj8/Pzk5ORMTE76+vsLCwgDA7wnT0D+gq6trZWVlZmZmRkeWl5fHx8eHl5cXZ2dnWVlZXV1dPT098fHxYWdnp6+vLycnJzU1NTc3N1dXV1dXVzMyMuLi4rKysoSHhwcA/AmYhv4BHR0dMTExISEhsrKy3tn39fUlLi4uNTWVn58ff39/NjY2vL29cXV1RU9Pz87OzsnJycTEBG9vb3Z2dvb29gAA/qUwDf0D6uvrExIScnZ2xsvLi62tLVdXV3Z2drS1teHn58fc3Bw3NzeEhIR4e3tzcnJifX09JCTE29sbPz8/bW1tWVlZ2draAAD/O0xDAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAAD4JmgaAADwTdABAADwT/gLGLnJvC82QyEAAAAASUVORK5CYII='
+      };
+      users.push(newUser);
+
+      showMessage(registerMessage, 'Rejestracja pomyślna! Możesz się teraz zalogować.', 'success');
+
+      setTimeout(() => {
+        showView(loginView);
+        document.getElementById('login-username').value = username;
+        registerForm.reset();
+        hideMessages();
+      }, 2000);
+    });
+
+    function handleLogout() {
+      currentUser = null;
+      resetHeader();
+    }
+  });
+</script>
+</body>
+</html>
